@@ -21,3 +21,10 @@ You can add skills directly in the repository, on GitHub or in a local clone.
 The MCP server and the website discover skill files directly, so a new `SKILL.md` is served even if the catalogs have not been regenerated yet. The build fails with a clear message if the frontmatter is missing, the name does not match the folder, or two skills share a name.
 
 Files saved on Windows with CRLF line endings or a byte order mark are handled correctly.
+
+## Which servers pick up a manual change
+
+- A Cloudflare deployment built from the whole repository reads `skills/` on every deploy. This includes the library owner's deployment and copies created with the **Deploy to Cloudflare** button.
+- The local stdio server (`npx -y github:DascentOne/ai-skills-library`) reads the packaged `skills/` folder at startup. npx may cache a previous download; if an old version starts, clear the npx cache or specify the latest commit.
+- The website editor regenerates the catalogs and the committed bundle `mcp-server/src/library-data.json` in the same commit. You can also refresh this bundle with `cd mcp-server && npm run bundle`.
+- Older copies created by deploying **only** the `mcp-server/` folder use the committed bundle. Update that file in such a copy, or deploy again with the current button.

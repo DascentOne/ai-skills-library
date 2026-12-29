@@ -1,0 +1,23 @@
+// Configuration for the Deploy to Cloudflare button, which copies the whole repository.
+// The library owner's deployment is built from mcp-server/ and uses mcp-server/wrangler.owner.jsonc.
+{
+  "$schema": "./mcp-server/node_modules/wrangler/config-schema.json",
+  "name": "ai-skills-library-mcp",
+  "main": "mcp-server/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "keep_vars": true,
+  "build": {
+    "command": "node scripts/root-deploy.mjs build --bundle-only",
+    "watch_dir": [
+      "skills",
+      "index.json"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

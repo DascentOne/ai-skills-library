@@ -6,11 +6,11 @@ A read-only [Model Context Protocol](https://modelcontextprotocol.io/) server fo
 
 Please run your own copy instead of using the library owner's server, which is private: its `workers.dev` route is disabled, it is switched off by default, and it requires an access key. See the [owner guide](../docs/owner-guide.md).
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library/tree/main/mcp-server)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library)
 
-The button copies this `mcp-server/` folder into a new repository in your GitHub account and deploys it to your Cloudflare account. The folder is self-contained because `src/library-data.json` is a committed bundle of all skills. During setup, enter your own value for the `MCP_ACCESS_KEY` secret.
+The button copies the whole repository into a new repository in your GitHub account and deploys it to your Cloudflare account, using the `wrangler.jsonc` file at the repository root. Each build reads the current files in `skills/`, including skills added by hand on GitHub. During setup, enter your own value for the `MCP_ACCESS_KEY` secret.
 
-In a full checkout, the build discovers every `skills/<domain>/<name>/SKILL.md` from its frontmatter and writes the bundle `src/library-data.json`. When the folder is deployed on its own, the committed bundle is used. After changing skills in a full checkout, run `npm run bundle` and commit `src/library-data.json`; `npm run bundle:check` verifies it. `index.json` is not required, and files with Windows CRLF line endings or a byte order mark are handled. Requests never fetch content from GitHub or anywhere else, and search data is prepared at build time to keep each request small.
+In a full checkout, the build discovers every `skills/<domain>/<name>/SKILL.md` from its frontmatter and writes the bundle `src/library-data.json`. The local stdio server also reads `skills/` at startup. The website editor regenerates the committed bundle in the same commit as each change. When only the `mcp-server/` folder is deployed, the committed bundle is used. Refresh it manually with `npm run bundle`; check it with `npm run bundle:check`. `index.json` is not required, and files with Windows CRLF line endings or a byte order mark are handled. Requests never fetch content from GitHub or anywhere else, and search data is prepared at build time to keep each request small.
 
 | Path | Purpose |
 | --- | --- |

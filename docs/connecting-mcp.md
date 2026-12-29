@@ -55,9 +55,9 @@ To pin a version, add a commit or tag, for example `github:DascentOne/ai-skills-
 
 ## Option 2: deploy it to your own Cloudflare account
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library/tree/main/mcp-server)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library)
 
-The button copies `mcp-server/` into a new repository in your GitHub account and deploys it to your Cloudflare account. The folder is self-contained: it includes a committed bundle of all skills (`src/library-data.json`). During setup, enter your own access key for `MCP_ACCESS_KEY` (generate one with `openssl rand -hex 32`). Details: [mcp-server/README.md](../mcp-server/README.md).
+The button copies the whole repository into a new repository in your GitHub account and deploys it to your Cloudflare account. The deployment builds from the current files in `skills/`, so it includes skills added through the website editor or directly on GitHub. During setup, enter your own access key for `MCP_ACCESS_KEY` (generate one with `openssl rand -hex 32`). Details: [mcp-server/README.md](../mcp-server/README.md).
 
 Your endpoint is `https://<your-worker>.<your-subdomain>.workers.dev/mcp`. Send the key as a header (preferred):
 

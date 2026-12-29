@@ -10,7 +10,7 @@
 
 - Check the Cloudflare Workers Builds status for the latest commit on GitHub.
 - Open the build log. The build reports invalid frontmatter, names that do not match folders, and duplicate names.
-- If you deployed only the `mcp-server/` folder (Deploy to Cloudflare button), it serves the committed bundle `mcp-server/src/library-data.json`. Copy the updated bundle from the upstream repository, or deploy from a full copy of the repository.
+- If you deployed only the `mcp-server/` folder (for example, an older Deploy to Cloudflare copy), it serves the committed bundle `mcp-server/src/library-data.json`. Copy the updated bundle from the upstream repository, or deploy from a full copy of the repository.
 - In a full repository, `cd mcp-server && npm run bundle:check` reports whether the committed bundle matches the skills.
 
 ## The MCP endpoint returns 401 or 503

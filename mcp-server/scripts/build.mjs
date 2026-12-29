@@ -28,7 +28,7 @@ const hasSources = fs.existsSync(discoverPath) && fs.existsSync(skillsDir);
 
 
 async function generate() {
-  const { discoverLibrary, normalizeSearch, readLibraryMeta } = await import(pathToFileURL(discoverPath).href);
+  const { discoverLibrary, readLibraryMeta, buildLibraryData } = await import(pathToFileURL(discoverPath).href);
   const lib = discoverLibrary(root);
   for (const w of lib.warnings) console.warn("Warning: " + w);
   if (lib.errors.length) {
@@ -40,33 +40,7 @@ async function generate() {
     console.error("Build failed: no skills found under skills/.");
     process.exit(1);
   }
-  const meta = readLibraryMeta(root);
-  const data = {
-    name: meta.name,
-    version: meta.version,
-    language: meta.language,
-    license: meta.license ?? null,
-    copyright: meta.copyright ?? null,
-    domains: lib.domains.map((d) => ({ id: d.id, domain: d.domain, title: d.title, description: d.description, skillCount: d.skillCount })),
-    skills: lib.skills.map((s) => ({
-      name: s.name,
-      title: s.title,
-      domain: s.domain,
-      domainId: s.domainId,
-      description: s.description,
-      tags: s.tags,
-      path: s.path,
-      content: s.content,
-      search: {
-        name: normalizeSearch(s.name),
-        title: normalizeSearch(s.title),
-        tags: normalizeSearch(s.tags.join(" ")),
-        description: normalizeSearch(s.description),
-        domain: normalizeSearch([s.domain, s.domainId].join(" ")),
-        body: normalizeSearch(s.body),
-      },
-    })),
-  };
+  const data = buildLibraryData(lib, readLibraryMeta(root));
   return {
     text: JSON.stringify(data) + "\n",
     skills: data.skills.length,
@@ -93,6 +67,9 @@ if (hasSources) {
     }
     console.log("Bundle is up to date: " + gen.skills + " skills in " + gen.domains + " domains.");
   } else {
+    if (current !== gen.text && args.has("--test")) {
+      console.warn("Warning: the committed bundle mcp-server/src/library-data.json is out of date. Testing with the current skill files; run 'npm run bundle' to refresh the fallback bundle.");
+    }
     if (current !== gen.text) {
       fs.mkdirSync(path.dirname(bundlePath), { recursive: true });
       fs.writeFileSync(bundlePath, gen.text);
@@ -134,5 +111,17 @@ if (!args.has("--check")) {
     console.log("Owner repository detected: deploying with wrangler.owner.jsonc (workers.dev route stays disabled).");
   } else if (fs.existsSync(redirectFile)) {
     fs.rmSync(redirectFile);
+  }
+}
+
+if (!args.has("--check") && fs.existsSync(path.join(root, "wrangler.jsonc"))) {
+  // Apply the same owner routing to deploys started from the repository root.
+  const ownerRedirect = fs.existsSync(path.join(serverDir, ".wrangler", "deploy", "config.json"));
+  const rootDeployFile = path.join(root, ".wrangler", "deploy", "config.json");
+  if (ownerRedirect) {
+    fs.mkdirSync(path.dirname(rootDeployFile), { recursive: true });
+    fs.writeFileSync(rootDeployFile, JSON.stringify({ configPath: "../../mcp-server/wrangler.owner.jsonc" }, null, 2) + "\n");
+  } else if (fs.existsSync(rootDeployFile)) {
+    fs.rmSync(rootDeployFile);
   }
 }

@@ -6,3 +6,4 @@ mcp-server/src/generated/
 **/.env*
 .DS_Store
 !**/.env.example
+/.wrangler/

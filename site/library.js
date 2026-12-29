@@ -200,7 +200,156 @@
     return md;
   }
 
+  // ---------- MCP bundle ----------
+  // Mirrors scripts/discover.mjs and mcp-server/scripts/build.mjs.
+  function normalizeSearch(text) {
+    return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[-_]+/g, " ");
+  }
+
+  function firstParagraph(markdown) {
+    const lines = markdown.split("\n");
+    let started = false;
+    const out = [];
+    for (const line of lines) {
+      const t = line.trim();
+      if (!started) {
+        if (!t || t.startsWith("#") || t.startsWith("```")) continue;
+        started = true;
+      }
+      if (!t) break;
+      if (/^(#|```|\||[-*]\s|\d+\.\s)/.test(t)) break;
+      out.push(t);
+    }
+    return out.join(" ").replace(/[*_`]/g, "").trim();
+  }
+
+  // Data served by both the Worker and the local stdio server.
+  function buildLibraryData(lib, meta) {
+    const data = {
+      name: meta.name,
+      version: meta.version,
+      language: meta.language,
+      license: meta.license ?? null,
+      copyright: meta.copyright ?? null,
+      domains: lib.domains.map((d) => ({ id: d.id, domain: d.domain, title: d.title, description: d.description, skillCount: d.skillCount })),
+      skills: lib.skills.map((s) => ({
+        name: s.name,
+        title: s.title,
+        domain: s.domain,
+        domainId: s.domainId,
+        description: s.description,
+        tags: s.tags,
+        path: s.path,
+        content: s.content,
+        search: {
+          name: normalizeSearch(s.name),
+          title: normalizeSearch(s.title),
+          tags: normalizeSearch(s.tags.join(" ")),
+          description: normalizeSearch(s.description),
+          domain: normalizeSearch([s.domain, s.domainId].join(" ")),
+          body: normalizeSearch(s.body),
+        },
+      })),
+    };
+    return data;
+  }
+
+  function readDomainMeta(folder, files) {
+    const slug = folder.replace(/^\d+-/, "");
+    let title = slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    let description = "";
+    const readme = "skills/" + folder + "/README.md";
+    if (files.has(readme)) {
+      const text = normalizeText(files.get(readme));
+      const h = /^#\s+(.+)$/m.exec(text);
+      if (h) title = h[1].trim();
+      description = firstParagraph(text.replace(/^#\s+.+$/m, ""));
+    }
+    return { id: folder, domain: slug, title, description };
+  }
+
+  // files: Map of path -> content for index.json, skill files, and domain READMEs.
+  // allPaths: every file path in the resulting commit.
+  function generateMcpBundle(files, allPaths) {
+    const paths = [...(allPaths || files.keys())];
+    const errors = [];
+    const warnings = [];
+    const domains = [];
+    const skills = [];
+    const names = new Map();
+
+    const folderSet = new Set();
+    const skillDirs = new Map();
+    for (const p of paths) {
+      const parts = p.split("/");
+      if (parts[0] !== "skills") continue;
+      if (parts.length >= 3 && !parts[1].startsWith(".")) {
+        folderSet.add(parts[1]);
+        if (!skillDirs.has(parts[1])) skillDirs.set(parts[1], new Set());
+        if (parts.length >= 4 && !parts[2].startsWith(".")) skillDirs.get(parts[1]).add(parts[2]);
+      }
+    }
+    const folders = [...folderSet].sort((a, b) => a.localeCompare(b, "en"));
+
+    // Keep the order of the existing index where possible, so catalogs stay stable.
+    let previous = { domains: [] };
+    try { previous = JSON.parse(files.get("index.json")); } catch {}
+    const domainOrder = new Map((previous.domains ?? []).map((d, i) => [d.id, i]));
+    const skillOrder = new Map();
+    for (const d of previous.domains ?? []) (d.skills ?? []).forEach((s, i) => skillOrder.set(d.id + "/" + s.name, i));
+    const byPrevious = (order, key) => (a, b) => {
+      const ia = order.has(key(a)) ? order.get(key(a)) : Infinity;
+      const ib = order.has(key(b)) ? order.get(key(b)) : Infinity;
+      return ia - ib || a.localeCompare(b, "en", { numeric: true });
+    };
+    folders.sort(byPrevious(domainOrder, (f) => f));
+
+    for (const folder of folders) {
+      const meta = readDomainMeta(folder, files);
+      const domainSkills = [];
+      const entries = [...(skillDirs.get(folder) || [])]
+        .sort(byPrevious(skillOrder, (n) => folder + "/" + n));
+      for (const dir of entries) {
+        const rel = "skills/" + folder + "/" + dir + "/SKILL.md";
+        const file = rel;
+        if (!files.has(file)) { warnings.push(rel + " not found; folder skipped."); continue; }
+        const raw = normalizeText(files.get(file));
+        const { data, body, error } = parseFrontmatter(raw);
+        if (error) { errors.push(rel + ": " + error); continue; }
+        const name = typeof data.name === "string" ? data.name.trim() : "";
+        const description = typeof data.description === "string" ? data.description.trim() : "";
+        if (!name) { errors.push(rel + ": frontmatter is missing 'name'."); continue; }
+        if (!NAME_RE.test(name)) { errors.push(rel + ": name '" + name + "' must be kebab-case."); continue; }
+        if (name !== dir) { errors.push(rel + ": name '" + name + "' does not match its folder '" + dir + "'."); continue; }
+        if (!description) { errors.push(rel + ": frontmatter is missing 'description'."); continue; }
+        if (names.has(name)) { errors.push(rel + ": duplicate skill name '" + name + "' (also " + names.get(name) + ")."); continue; }
+        names.set(name, rel);
+        if (typeof data.domain === "string" && data.domain.trim() && data.domain.trim() !== meta.domain && data.domain.trim() !== folder) {
+          warnings.push(rel + ": domain '" + data.domain + "' differs from folder '" + folder + "'; using the folder.");
+        }
+        const h = /^#\s+(.+)$/m.exec(body);
+        const title = h ? h[1].trim() : name;
+        const tags = Array.isArray(data.tags) ? data.tags.map(String) : [];
+        const skill = { name, title, domain: meta.domain, domainId: folder, description, tags, path: rel, content: raw, body };
+        domainSkills.push(skill);
+        skills.push(skill);
+      }
+      domains.push({ ...meta, skillCount: domainSkills.length, skills: domainSkills });
+    }
+    if (errors.length) throw new Error("Cannot build the MCP bundle: " + errors.join("; "));
+    if (!skills.length) throw new Error("Cannot build the MCP bundle: no skills found.");
+    const meta = { name: "ai-skills-library", version: "1.0.0", language: "en" };
+    try {
+      const old = JSON.parse(files.get("index.json"));
+      for (const k of ["name", "version", "language", "license", "copyright"]) {
+        if (old[k] !== undefined) meta[k] = old[k];
+      }
+    } catch {}
+    return JSON.stringify(buildLibraryData({ domains, skills }, meta)) + "\n";
+  }
+
   global.SkillLib = {
+    generateMcpBundle,
     NAME_RE, SECTIONS, normalizeText, parseFrontmatter, buildSkillMarkdown, validateSkill, validateDomain,
     domainReadme, updateDomainReadme, generateIndexJson, generateIndexMd, wordCount,
   };

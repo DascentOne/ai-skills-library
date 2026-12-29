@@ -25,7 +25,7 @@
     "bundle:check": "node scripts/build.mjs --check",
     "dev": "node scripts/build.mjs && wrangler dev --local -c wrangler.jsonc",
     "deploy": "node scripts/build.mjs --owner-config && wrangler deploy",
-    "test": "node scripts/build.mjs --check && node test/discovery.mjs && node test/integration.mjs && node test/access.mjs && node test/stdio.mjs",
+    "test": "node scripts/build.mjs --test && node test/discovery.mjs && node test/integration.mjs && node test/access.mjs && node test/stdio.mjs",
     "typecheck": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json",
     "stdio": "node stdio.mjs"
   }

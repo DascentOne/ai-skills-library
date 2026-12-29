@@ -352,7 +352,7 @@
       "<h3>Tools</h3><ul><li><code>list_domains</code>: list all domains.</li><li><code>list_skills</code>: list skills, optionally filtered by <code>domain</code>.</li>" +
       "<li><code>search_skills</code>: keyword search with ranking, optional <code>domain</code> and <code>limit</code>.</li><li><code>get_skill</code>: full SKILL.md by <code>name</code>.</li></ul></div>" +
       '<div class="panel"><h2>Option 2: deploy it to your own Cloudflare account</h2>' +
-      '<p><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library/tree/main/mcp-server" target="_blank" rel="noopener"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" width="180" height="40"></a></p>' +
+      '<p><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library" target="_blank" rel="noopener"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" width="180" height="40"></a></p>' +
       "<p>During setup, enter your own access key for <code>MCP_ACCESS_KEY</code>. Your endpoint is <code>" + esc(url) + "</code>. Send the key as the header <code>Authorization: Bearer &lt;your-key&gt;</code> (preferred). Clients that cannot set headers can use <code>/mcp/&lt;your-key&gt;</code> or <code>/mcp?key=&lt;your-key&gt;</code>.</p>" +
       "<h3>Cursor</h3>" + copybox(httpCfg) +
       '<p>More details: <a href="#/docs/connecting-mcp">Connecting the MCP server</a>.</p></div>';
@@ -638,7 +638,7 @@
     if (token) {
       html += '<div class="field"><label for="commitMessage">Commit message</label><input type="text" id="commitMessage" value="' + esc(e.message || defaultMessage()) + '"></div>' +
         '<div class="actions"><button class="btn primary" id="commitBtn"' + (e.valid ? "" : " disabled") + ">Commit to GitHub</button></div>" +
-        '<p class="hint">The commit also updates the domain README, <code>index.json</code>, and <code>INDEX.md</code>. Cloudflare redeploys the MCP server after the commit.</p>';
+        '<p class="hint">The commit also updates the domain README, the MCP skill bundle, <code>index.json</code>, and <code>INDEX.md</code>. Cloudflare redeploys the MCP server after the commit.</p>';
     } else {
       html += '<div class="notice">No token loaded. You can still prepare the file and add it through GitHub, or download it.</div>' +
         '<div class="actions"><a class="btn primary" id="openGithub" href="' + esc(ghEdit) + '" target="_blank" rel="noopener">' + (e.mode === "edit" ? "Open in GitHub editor" : "Create file on GitHub") + "</a>" +
@@ -740,6 +740,31 @@
       const updated = L.updateDomainReadme(target.readme, target, target.skills);
       if (updated !== target.readme) changes.push({ path: target.readmePath, content: updated });
     }
+
+    // Regenerate the MCP bundle in the same commit, from the files as they will be after this commit.
+    if (headTree.truncated) throw new Error("GitHub returned an incomplete file list. Nothing was committed.");
+    const resultFiles = new Map(contents);
+    const resultPaths = new Set(blobs);
+    resultPaths.add(path);
+    const treeDirs = headTree.tree.filter((t) => t.type === "tree").map((t) => t.path);
+    for (const d of treeDirs) {
+      const parts = d.split("/");
+      // A placeholder child keeps empty domain folders visible to the bundle generator.
+      if (parts.length === 2 && parts[0] === "skills") resultPaths.add(d + "/.directory-marker/ignored");
+    }
+    for (const c of changes) {
+      resultPaths.add(c.path);
+      resultFiles.set(c.path, c.content);
+    }
+    for (const rp of blobs) {
+      if (/^skills\/[^/]+\/README\.md$/.test(rp) && !resultFiles.has(rp)) {
+        const domain = domains.find((d) => d.readmePath === rp);
+        resultFiles.set(rp, domain && domain.readme !== null ? domain.readme : await readRepoFile(rp, headSha));
+      }
+    }
+    const indexChange = changes.find((c) => c.path === "index.json");
+    resultFiles.set("index.json", indexChange.content);
+    changes.push({ path: "mcp-server/src/library-data.json", content: L.generateMcpBundle(resultFiles, resultPaths) });
     return changes;
   }
 

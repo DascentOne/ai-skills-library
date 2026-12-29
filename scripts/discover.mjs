@@ -191,3 +191,34 @@ export function readLibraryMeta(root) {
   } catch {}
   return meta;
 }
+
+// Data served by both the Worker and the local stdio server.
+export function buildLibraryData(lib, meta) {
+  const data = {
+    name: meta.name,
+    version: meta.version,
+    language: meta.language,
+    license: meta.license ?? null,
+    copyright: meta.copyright ?? null,
+    domains: lib.domains.map((d) => ({ id: d.id, domain: d.domain, title: d.title, description: d.description, skillCount: d.skillCount })),
+    skills: lib.skills.map((s) => ({
+      name: s.name,
+      title: s.title,
+      domain: s.domain,
+      domainId: s.domainId,
+      description: s.description,
+      tags: s.tags,
+      path: s.path,
+      content: s.content,
+      search: {
+        name: normalizeSearch(s.name),
+        title: normalizeSearch(s.title),
+        tags: normalizeSearch(s.tags.join(" ")),
+        description: normalizeSearch(s.description),
+        domain: normalizeSearch([s.domain, s.domainId].join(" ")),
+        body: normalizeSearch(s.body),
+      },
+    })),
+  };
+  return data;
+}

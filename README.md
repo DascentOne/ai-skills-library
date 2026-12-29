@@ -114,7 +114,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [template](templates/SKILL.md).
 - **Locally:** `npx -y github:DascentOne/ai-skills-library` (Node.js 22 or later). Client snippets are in [docs/connecting-mcp.md](docs/connecting-mcp.md).
 - **Your own Cloudflare account:**
 
-  [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library/tree/main/mcp-server)
+  [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library)
 
 A deployed server requires an access key unless `MCP_PUBLIC=true` is set explicitly.
 
