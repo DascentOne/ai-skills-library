@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ai-skills-library-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "build": {
+    "command": "node scripts/build.mjs",
+    "watch_dir": [
+      "../skills",
+      "../index.json"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

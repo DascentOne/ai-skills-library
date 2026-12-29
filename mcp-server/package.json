@@ -1,0 +1,29 @@
+{
+  "name": "ai-skills-library-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "agents": "^0.38.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json",
+    "dev": "node scripts/build.mjs && wrangler dev --local",
+    "deploy": "node scripts/build.mjs && wrangler deploy",
+    "test": "node scripts/build.mjs && node test/integration.mjs",
+    "typecheck": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json"
+  }
+}

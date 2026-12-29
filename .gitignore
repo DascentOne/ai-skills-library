@@ -1,0 +1,7 @@
+**/node_modules/
+mcp-server/dist/
+mcp-server/.wrangler/
+mcp-server/src/generated/
+**/.dev.vars*
+**/.env*
+.DS_Store
