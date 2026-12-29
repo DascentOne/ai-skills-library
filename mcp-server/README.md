@@ -1,8 +1,10 @@
 # AI Skills Library MCP Server
 
+Live endpoint: [https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp](https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp) · Website: [https://dascentone.github.io/ai-skills-library/](https://dascentone.github.io/ai-skills-library/)
+
 A public, read-only remote [Model Context Protocol](https://modelcontextprotocol.io/) server for this skills library. It runs on a single Cloudflare Worker on the **Workers Free** plan. It uses TypeScript, the official MCP SDK, and Cloudflare's recommended stateless handler (`createMcpHandler` from the [Cloudflare Agents SDK](https://developers.cloudflare.com/agents/model-context-protocol/protocol/transport/)). It needs no database, Durable Objects, KV storage, secrets, or paid features.
 
-The build copies `index.json` and every `SKILL.md` into the Worker. Requests never fetch content from GitHub or anywhere else, and search data is prepared at build time to keep each request small.
+The build discovers every `skills/<domain>/<name>/SKILL.md` from its frontmatter and bundles it into the Worker. `index.json` is not required, and files with Windows CRLF line endings or a byte order mark are handled. Requests never fetch content from GitHub or anywhere else, and search data is prepared at build time to keep each request small.
 
 | Path | Purpose |
 | --- | --- |
@@ -39,7 +41,7 @@ git remote add origin https://github.com/<your-user>/ai-skills-library.git
 git push -u origin main
 ```
 
-You can upload the domain folders to GitHub at different times, but deploy the server only after `mcp-server/`, `index.json`, and every skill listed in `index.json` are present. Commit `mcp-server/package-lock.json`; do not upload `node_modules/`.
+You can upload the domain folders to GitHub at different times, but deploy the server only after `mcp-server/` and the `skills/` folder are present. Commit `mcp-server/package-lock.json`; do not upload `node_modules/`.
 
 ### 2. Connect the repository in Cloudflare
 
@@ -164,9 +166,10 @@ After connecting, ask the AI agent something like: "Search the AI skills library
 
 ## Add or edit skills
 
-1. Follow [CONTRIBUTING.md](../CONTRIBUTING.md): create `skills/<domain>/<skill-name>/SKILL.md` and add the skill to the domain README, `INDEX.md`, and `index.json`.
-2. In `mcp-server/`, run `npm test` to check that the server can build and serve the library.
-3. Push to GitHub. Workers Builds redeploys automatically. No server code changes are needed.
+1. Follow [CONTRIBUTING.md](../CONTRIBUTING.md): create `skills/<domain>/<skill-name>/SKILL.md`. Adding the file is enough for the server to serve it.
+2. Optionally regenerate the catalogs with `node scripts/generate-index.mjs` from the repository root.
+3. In `mcp-server/`, run `npm test` to check that the server can build and serve the library.
+4. Push to GitHub. Workers Builds redeploys automatically. No server code changes are needed.
 
 The build fails with a clear message if a skill file is missing from the index or an index entry points to a missing file.
 
@@ -179,7 +182,7 @@ mcp-server/
   package-lock.json
   wrangler.jsonc       Cloudflare Worker configuration
   tsconfig.json
-  scripts/build.mjs    Bundles index.json and SKILL.md files
+  scripts/build.mjs    Discovers and bundles SKILL.md files
   src/index.ts         Worker routes, landing page, and MCP tools
   src/types.ts
   src/generated/       Generated during build (not committed)

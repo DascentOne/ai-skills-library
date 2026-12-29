@@ -118,6 +118,15 @@ Licenses can differ between versions, editions, and builds, and platform terms c
 | Atlassian Trello | Atlassian Customer Agreement | [Official page](https://www.atlassian.com/legal/atlassian-customer-agreement) |
 | Asana | Asana terms | [Official page](https://asana.com/terms) |
 
+## Website dependencies
+
+The website vendors two browser libraries in [site/vendor/](../site/vendor/). Their license texts are included next to them.
+
+| Library | Version | License | License text |
+| --- | --- | --- | --- |
+| marked | 18.4.5 | MIT | [site/vendor/marked.LICENSE](../site/vendor/marked.LICENSE) |
+| DOMPurify | 3.5.2 | Apache-2.0 OR MPL-2.0 | [site/vendor/dompurify.LICENSE](../site/vendor/dompurify.LICENSE) |
+
 ## MCP server dependencies
 
 The [MCP server](../mcp-server/README.md) uses the following packages. Their versions and licenses are recorded in [mcp-server/package-lock.json](../mcp-server/package-lock.json). These packages retain their own licenses; the repository's MIT License does not change them.

@@ -993,5 +993,6 @@
       "search_skills",
       "get_skill"
     ]
-  }
+  },
+  "site": "https://dascentone.github.io/ai-skills-library/"
 }

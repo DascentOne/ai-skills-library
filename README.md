@@ -1,8 +1,14 @@
 # AI Skills Library
 
-A library of **70 reusable skills for AI agents**, written in English and organized into **7 domains** with 10 skills each. Each skill is a self-contained `SKILL.md` file that tells an AI agent how to approach a specific task: what it is for, when to use it, what inputs it needs, a step-by-step workflow, best practices, pitfalls, a quality checklist, and the expected output.
+A library of reusable skills for AI agents, written in English and organized into domains. The `SKILL.md` files are the source of truth; the catalogs are generated from them. Each skill is a self-contained `SKILL.md` file that tells an AI agent how to approach a specific task: what it is for, when to use it, what inputs it needs, a step-by-step workflow, best practices, pitfalls, a quality checklist, and the expected output.
 
 The library focuses on professional coding, programming, web design, UI/UX, and defensive cyber security, and continues with online advertising (the full pipeline from analysis to finished deliverable, including image, video, and audio creative) and organic social media.
+
+## Website and MCP server
+
+- **Website and editor:** [https://dascentone.github.io/ai-skills-library/](https://dascentone.github.io/ai-skills-library/) to browse, search, read, and edit skills.
+- **MCP server:** [https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp](https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp), a public, read-only Streamable HTTP endpoint.
+- **Documentation:** [docs/](docs/README.md) for people, and [AGENTS.md](AGENTS.md), [llms.txt](llms.txt), and the [guide for AI agents](docs/ai-agents.md) for AI.
 
 ## Domains
 
@@ -36,6 +42,12 @@ ai-skills-library/
   licenses/
     README.md          License overview and third-party notices
   mcp-server/          Remote MCP server for Cloudflare Workers
+  scripts/             Skill discovery and catalog generation
+  site/                Website assets
+  docs/                Documentation
+  AGENTS.md            Instructions for AI agents
+  llms.txt             Overview for language models
+  index.html           Website entry point
   templates/
     SKILL.md           Template for new skills
   skills/

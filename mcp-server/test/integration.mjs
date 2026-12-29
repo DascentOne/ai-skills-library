@@ -8,10 +8,14 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { discoverLibrary, normalizeText } from "../../scripts/discover.mjs";
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.resolve(dir, "..");
-const index = JSON.parse(fs.readFileSync(path.join(root, "index.json"), "utf8"));
+// Expected content comes from the SKILL.md files themselves, not from index.json.
+const lib = discoverLibrary(root);
+if (lib.errors.length) throw new Error("Skill discovery errors: " + lib.errors.join("; "));
+const index = { skillCount: lib.skills.length, domains: lib.domains };
 let child;
 let log = "";
 

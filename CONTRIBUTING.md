@@ -10,9 +10,11 @@ Thanks for improving the AI Skills Library. Follow these rules so the library st
 4. Write the `description` starting with "Use when" and describe the situations that should trigger the skill.
 5. Fill in every section: Purpose, When to use, Inputs, Workflow, Best practices, Pitfalls, Quality checklist, Expected output.
 6. Keep content specific and expert, roughly 350-600 words, in English. Avoid generic text that could fit any skill.
-7. Add the skill to the domain `README.md`, to [INDEX.md](INDEX.md), and to [index.json](index.json).
+7. Regenerate the catalogs with `node scripts/generate-index.mjs`. The `SKILL.md` files are the source of truth; the MCP server and website discover them directly.
 
-The MCP server bundles skills automatically from `index.json`. Run `npm ci` once and then `npm test` in [mcp-server/](mcp-server/README.md) to verify changes.
+You can also use the [website editor](https://dascentone.github.io/ai-skills-library/#/editor), which regenerates the catalogs in the same commit. See [docs/adding-skills-manually.md](docs/adding-skills-manually.md) and [docs/editing-skills.md](docs/editing-skills.md).
+
+The MCP server discovers skills automatically from the `SKILL.md` files. Run `npm ci` once and then `npm test` in [mcp-server/](mcp-server/README.md) to verify changes.
 
 ## Content rules
 

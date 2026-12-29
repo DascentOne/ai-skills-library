@@ -2,6 +2,8 @@
 
 Full catalog of the AI Skills Library, grouped by domain. Machine-readable version: [index.json](index.json).
 
+This file is generated from the SKILL.md files by `node scripts/generate-index.mjs`.
+
 | Domain | Skills |
 | --- | --- |
 | [Coding](skills/01-coding/README.md) | 10 |
@@ -124,3 +126,7 @@ This library is licensed under the [MIT License](LICENSE), Copyright (c) 2026 Le
 ## Remote MCP server
 
 - [mcp-server/README.md](mcp-server/README.md): Public, read-only MCP server for deploying this library to Cloudflare Workers.
+
+## Website
+
+- [Site and editor](https://dascentone.github.io/ai-skills-library/): browse, search, and edit skills.

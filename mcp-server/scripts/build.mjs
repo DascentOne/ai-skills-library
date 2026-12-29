@@ -1,88 +1,53 @@
 #!/usr/bin/env node
-// Bundles ../index.json and every listed SKILL.md into a module imported by the Worker.
+// Discovers skills/<domain>/<name>/SKILL.md and bundles them into a module imported by the Worker.
+// SKILL.md frontmatter is the source of truth; index.json is not required.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { discoverLibrary, normalizeSearch, readLibraryMeta } from "../../scripts/discover.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serverDir = path.resolve(here, "..");
 const root = path.resolve(serverDir, "..");
 
-function normalize(text) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[-_]+/g, " ");
+const lib = discoverLibrary(root);
+for (const w of lib.warnings) console.warn("Warning: " + w);
+if (lib.errors.length) {
+  for (const e of lib.errors) console.error("Error: " + e);
+  console.error("Build failed: fix the skill files listed above.");
+  process.exit(1);
 }
-
-function fail(message) {
-  console.error("Build failed: " + message);
+if (!lib.skills.length) {
+  console.error("Build failed: no skills found under skills/. Upload the whole ai-skills-library repository.");
   process.exit(1);
 }
 
-const indexPath = path.join(root, "index.json");
-if (!fs.existsSync(indexPath)) fail("Missing index.json at the repository root. Upload the whole ai-skills-library repository.");
-const index = JSON.parse(fs.readFileSync(indexPath, "utf8"));
-
-const domains = [];
-const skills = [];
-const seen = new Set();
-
-for (const d of index.domains) {
-  domains.push({
-    id: d.id,
-    domain: d.domain,
-    title: d.title,
-    description: d.description,
-    skillCount: d.skills.length,
-  });
-  for (const s of d.skills) {
-    if (seen.has(s.name)) fail("Duplicate skill name: " + s.name);
-    seen.add(s.name);
-    const full = path.resolve(root, s.path);
-    if (!full.startsWith(path.join(root, "skills") + path.sep)) fail("Invalid skill path: " + s.path);
-    if (!fs.existsSync(full)) fail("Missing file listed in index.json: " + s.path);
-    const content = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
-    if (!content.startsWith("---")) fail("Missing frontmatter in " + s.path);
-    const bodyStart = content.indexOf("\n---", 3);
-    const body = bodyStart >= 0 ? content.slice(bodyStart + 4).trim() : content;
-    skills.push({
-      name: s.name,
-      title: s.title,
-      domain: d.domain,
-      domainId: d.id,
-      description: s.description,
-      tags: s.tags ?? [],
-      path: s.path,
-      content,
-      search: {
-        name: normalize(s.name),
-        title: normalize(s.title),
-        tags: normalize((s.tags ?? []).join(" ")),
-        description: normalize(s.description),
-        domain: normalize([d.domain, d.title].join(" ")),
-        body: normalize(body),
-      },
-    });
-  }
-}
-
-// Fail if a skill file exists on disk but is missing from the index.
-const skillsDir = path.join(root, "skills");
-for (const d of fs.readdirSync(skillsDir, { withFileTypes: true })) {
-  if (!d.isDirectory()) continue;
-  for (const s of fs.readdirSync(path.join(skillsDir, d.name), { withFileTypes: true })) {
-    if (s.isDirectory() && fs.existsSync(path.join(skillsDir, d.name, s.name, "SKILL.md")) && !seen.has(s.name)) {
-      fail("skills/" + d.name + "/" + s.name + "/SKILL.md is not listed in index.json.");
-    }
-  }
-}
-
+const meta = readLibraryMeta(root);
 const data = {
-  name: index.name,
-  version: index.version,
-  language: index.language,
-  license: index.license ?? null,
-  copyright: index.copyright ?? null,
-  domains,
-  skills,
+  name: meta.name,
+  version: meta.version,
+  language: meta.language,
+  license: meta.license ?? null,
+  copyright: meta.copyright ?? null,
+  domains: lib.domains.map((d) => ({ id: d.id, domain: d.domain, title: d.title, description: d.description, skillCount: d.skillCount })),
+  skills: lib.skills.map((s) => ({
+    name: s.name,
+    title: s.title,
+    domain: s.domain,
+    domainId: s.domainId,
+    description: s.description,
+    tags: s.tags,
+    path: s.path,
+    content: s.content,
+    search: {
+      name: normalizeSearch(s.name),
+      title: normalizeSearch(s.title),
+      tags: normalizeSearch(s.tags.join(" ")),
+      description: normalizeSearch(s.description),
+      domain: normalizeSearch([s.domain, s.domainId].join(" ")),
+      body: normalizeSearch(s.body),
+    },
+  })),
 };
 
 const outDir = path.join(serverDir, "src", "generated");
@@ -93,4 +58,4 @@ const text =
   'import type { Library } from "../types.js";\n\n' +
   "export const library: Library = " + JSON.stringify(data) + ";\n";
 if (!fs.existsSync(out) || fs.readFileSync(out, "utf8") !== text) fs.writeFileSync(out, text);
-console.log("Bundled " + skills.length + " skills in " + domains.length + " domains.");
+console.log("Bundled " + data.skills.length + " skills in " + data.domains.length + " domains.");

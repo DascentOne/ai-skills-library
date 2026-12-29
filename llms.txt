@@ -1,0 +1,27 @@
+# AI Skills Library
+
+> A library of reusable skills for AI agents, in English, grouped by domain. Each skill is a SKILL.md file that explains when to use it, the inputs, a step-by-step workflow, best practices, pitfalls, a quality checklist, and the expected output. The SKILL.md files are the source of truth.
+
+Website: https://dascentone.github.io/ai-skills-library/
+MCP server (Streamable HTTP, public, read-only): https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp
+Source: https://github.com/DascentOne/ai-skills-library
+
+## Catalogs
+
+- [index.json](https://github.com/DascentOne/ai-skills-library/blob/main/index.json): machine-readable catalog of domains and skills with paths
+- [INDEX.md](https://github.com/DascentOne/ai-skills-library/blob/main/INDEX.md): human-readable catalog
+- [AGENTS.md](https://github.com/DascentOne/ai-skills-library/blob/main/AGENTS.md): instructions for AI agents
+
+## MCP tools
+
+- list_domains: list domains
+- list_skills: list skills, optional domain filter
+- search_skills: ranked keyword search, optional domain and limit
+- get_skill: full SKILL.md by name
+
+## Documentation
+
+- [Guide for AI agents](https://github.com/DascentOne/ai-skills-library/blob/main/docs/ai-agents.md)
+- [Adding skills manually](https://github.com/DascentOne/ai-skills-library/blob/main/docs/adding-skills-manually.md)
+- [Connecting the MCP server](https://github.com/DascentOne/ai-skills-library/blob/main/docs/connecting-mcp.md)
+- [Skill template](https://github.com/DascentOne/ai-skills-library/blob/main/templates/SKILL.md)
