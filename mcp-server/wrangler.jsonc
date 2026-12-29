@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
+  // Shared configuration, suitable for anyone who deploys their own copy.
   "name": "ai-skills-library-mcp",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
@@ -7,6 +8,8 @@
     "nodejs_compat"
   ],
   "workers_dev": true,
+  // Keep variables set in the dashboard (for example the MCP_ENABLED switch).
+  "keep_vars": true,
   "build": {
     "command": "node scripts/build.mjs",
     "watch_dir": [

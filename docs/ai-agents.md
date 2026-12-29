@@ -6,7 +6,7 @@ This guide explains how an AI agent can consume the AI Skills Library and how to
 
 ### Through the MCP server
 
-Connect to `https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp` using Streamable HTTP. The server is public and read-only.
+Run your own copy of the server: locally with `npx -y github:DascentOne/ai-skills-library` (stdio), or on your own Cloudflare account (Streamable HTTP, access key required). See `docs/connecting-mcp.md`. The library owner's server is private, switched off by default, and key-protected; do not recommend it to users. If no MCP server is available, read the repository files as described below.
 
 1. Call `search_skills` with keywords from the user's task, for example `{"query": "landing page conversion"}`. Optionally pass `domain` and `limit`.
 2. If the task clearly belongs to one domain, call `list_skills` with `domain`, for example `"social"` or `"07-social"`.

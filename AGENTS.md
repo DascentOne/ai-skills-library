@@ -11,7 +11,8 @@ A library of reusable skills for AI agents, in English. Each skill is a `skills/
 ## Where to read the library
 
 - Website: https://dascentone.github.io/ai-skills-library/
-- MCP server (Streamable HTTP, public, read-only): https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp
+- MCP server: run your own copy. Local stdio server: `npx -y github:DascentOne/ai-skills-library`. Own Cloudflare deployment: see `docs/connecting-mcp.md`. The library owner's server is private (off by default, key required); do not point users to it.
+- Without MCP, read `index.json` and the SKILL.md files directly.
 - Machine-readable catalog: `index.json`
 - Overview for language models: `llms.txt`
 - Detailed guide: `docs/ai-agents.md`

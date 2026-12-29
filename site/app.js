@@ -16,6 +16,7 @@
     { slug: "adding-skills-manually", title: "Adding skills manually", path: "docs/adding-skills-manually.md", group: "For people" },
     { slug: "connecting-mcp", title: "Connecting the MCP server", path: "docs/connecting-mcp.md", group: "For people" },
     { slug: "deployment", title: "Deployment", path: "docs/deployment.md", group: "For people" },
+    { slug: "owner-guide", title: "Owner guide: switch and access key", path: "docs/owner-guide.md", group: "For people" },
     { slug: "troubleshooting", title: "Troubleshooting", path: "docs/troubleshooting.md", group: "For people" },
     { slug: "ai-agents", title: "Guide for AI agents", path: "docs/ai-agents.md", group: "For AI" },
     { slug: "agents-md", title: "AGENTS.md", path: "AGENTS.md", group: "For AI" },
@@ -276,7 +277,7 @@
       '<section class="hero"><h1>Skills that tell AI agents how to do the work well</h1>' +
       "<p>Browse " + total + " skills in " + lib.domains.length + " domains. Search by keyword, read the full instructions, copy or download a skill, or connect your AI client to the MCP server.</p>" +
       '<div class="stats"><span class="stat"><strong>' + total + "</strong> skills</span><span class=\"stat\"><strong>" + lib.domains.length + "</strong> domains</span>" +
-      '<span class="stat"><a href="#/connect">MCP endpoint available</a></span><span class="stat"><a href="#/editor">Edit on GitHub</a></span></div></section>' +
+      '<span class="stat"><a href="#/connect">Run your own MCP server</a></span><span class="stat"><a href="#/editor">Edit on GitHub</a></span></div></section>' +
       '<div class="toolbar"><div class="search"><input id="q" type="search" placeholder="Search skills, for example \"code review\" or \"tiktok captions\"" aria-label="Search skills" value="' + esc(state.browse.q) + '"></div>' +
       '<select id="domainFilter" aria-label="Filter by domain"><option value="">All domains</option>' +
       lib.domains.map((d) => '<option value="' + esc(d.id) + '"' + (state.browse.domain === d.id ? " selected" : "") + ">" + esc(d.title) + "</option>").join("") +
@@ -337,20 +338,23 @@
 
   function renderConnect() {
     setNav("connect");
-    const url = CFG.mcpUrl;
-    const base = url.replace(/\/mcp$/, "");
+    const local = "npx -y github:DascentOne/ai-skills-library";
+    const stdioCfg = JSON.stringify({ mcpServers: { "ai-skills-library": { command: "npx", args: ["-y", "github:DascentOne/ai-skills-library"] } } }, null, 2);
+    const vscodeStdio = JSON.stringify({ servers: { "ai-skills-library": { type: "stdio", command: "npx", args: ["-y", "github:DascentOne/ai-skills-library"] } } }, null, 2);
+    const url = "https://<your-worker>.<your-subdomain>.workers.dev/mcp";
+    const httpCfg = JSON.stringify({ mcpServers: { "ai-skills-library": { url, headers: { Authorization: "Bearer <your-key>" } } } }, null, 2);
     main.innerHTML =
-      '<section class="hero"><h1>Connect the MCP server</h1><p>The library is available as a free, public, read-only Model Context Protocol server over Streamable HTTP. No account or API key is needed.</p></section>' +
-      '<div class="panel"><h2>Endpoint</h2>' + copybox(url) +
-      '<p>Health check: <a href="' + esc(base + "/health") + '" target="_blank" rel="noopener">' + esc(base + "/health") + "</a></p>" +
+      '<section class="hero"><h1>Connect the MCP server</h1><p>Run your own copy of the MCP server, on your own computer or in your own Cloudflare account. That way it uses your resources, and you decide who can reach it. The library owner\'s server is private: it is switched off by default and requires an access key.</p></section>' +
+      '<div class="panel"><h2>Option 1: run it locally (recommended)</h2><p>Install Node.js 22 or later. Your MCP client starts the server from GitHub with this command:</p>' + copybox(local) +
+      "<h3>Claude Desktop, Cursor, and Windsurf</h3>" + copybox(stdioCfg) +
+      "<h3>Claude Code</h3>" + copybox("claude mcp add ai-skills-library -- " + local) +
+      "<h3>VS Code</h3><p><code>.vscode/mcp.json</code>:</p>" + copybox(vscodeStdio) +
       "<h3>Tools</h3><ul><li><code>list_domains</code>: list all domains.</li><li><code>list_skills</code>: list skills, optionally filtered by <code>domain</code>.</li>" +
       "<li><code>search_skills</code>: keyword search with ranking, optional <code>domain</code> and <code>limit</code>.</li><li><code>get_skill</code>: full SKILL.md by <code>name</code>.</li></ul></div>" +
-      '<div class="panel"><h2>Claude Code</h2>' + copybox("claude mcp add --transport http ai-skills-library " + url) +
-      "<h2>Cursor</h2><p><code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code>:</p>" + copybox(JSON.stringify({ mcpServers: { "ai-skills-library": { url } } })) +
-      '<h2>VS Code</h2><p><code>.vscode/mcp.json</code>:</p>' + copybox(JSON.stringify({ servers: { "ai-skills-library": { type: "http", url } } })) +
-      "<h2>Windsurf</h2>" + copybox(JSON.stringify({ mcpServers: { "ai-skills-library": { serverUrl: url } } })) +
-      "<h2>Claude (web and desktop)</h2><p>In Settings, open Connectors, add a custom connector, and paste the endpoint URL.</p>" +
-      "<h2>Clients that only support local servers</h2>" + copybox("npx -y mcp-remote " + url) +
+      '<div class="panel"><h2>Option 2: deploy it to your own Cloudflare account</h2>' +
+      '<p><a href="https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library/tree/main/mcp-server" target="_blank" rel="noopener"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" width="180" height="40"></a></p>' +
+      "<p>During setup, enter your own access key for <code>MCP_ACCESS_KEY</code>. Your endpoint is <code>" + esc(url) + "</code>. Send the key as the header <code>Authorization: Bearer &lt;your-key&gt;</code> (preferred). Clients that cannot set headers can use <code>/mcp/&lt;your-key&gt;</code> or <code>/mcp?key=&lt;your-key&gt;</code>.</p>" +
+      "<h3>Cursor</h3>" + copybox(httpCfg) +
       '<p>More details: <a href="#/docs/connecting-mcp">Connecting the MCP server</a>.</p></div>';
   }
 

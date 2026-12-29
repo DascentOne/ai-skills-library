@@ -33,7 +33,7 @@ async function freePort() {
 async function start() {
   const port = await freePort();
   const wrangler = path.join(dir, "node_modules", "wrangler", "bin", "wrangler.js");
-  child = spawn(process.execPath, [wrangler, "dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", "0"], {
+  child = spawn(process.execPath, [wrangler, "dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--inspector-port", "0", "-c", "wrangler.jsonc", "--var", "MCP_PUBLIC:true"], {
     cwd: dir,
     env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" },
     detached: process.platform !== "win32",
@@ -84,7 +84,8 @@ try {
     assert.equal(r.status, 200);
     assert.match(r.headers.get("content-type"), /text\/html/);
     const html = await r.text();
-    assert.ok(html.includes(base + "/mcp"));
+    assert.ok(html.includes("npx -y github:DascentOne/ai-skills-library"));
+    assert.ok(!html.includes("No account or API key is required"));
     assert.ok(html.includes("AI Skills Library MCP"));
   });
 
@@ -93,8 +94,7 @@ try {
     assert.equal(r.status, 200);
     const h = await r.json();
     assert.equal(h.status, "ok");
-    assert.equal(h.skills, index.skillCount);
-    assert.equal(h.domains, index.domains.length);
+    assert.equal(h.skills, undefined);
     assert.equal((await fetch(base + "/missing")).status, 404);
   });
 

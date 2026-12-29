@@ -10,7 +10,14 @@
 
 - Check the Cloudflare Workers Builds status for the latest commit on GitHub.
 - Open the build log. The build reports invalid frontmatter, names that do not match folders, and duplicate names.
-- Check [/health](https://ai-skills-library-mcp.dexdesign2002.workers.dev/health) for the number of skills served.
+- If you deployed only the `mcp-server/` folder (Deploy to Cloudflare button), it serves the committed bundle `mcp-server/src/library-data.json`. Copy the updated bundle from the upstream repository, or deploy from a full copy of the repository.
+- In a full repository, `cd mcp-server && npm run bundle:check` reports whether the committed bundle matches the skills.
+
+## The MCP endpoint returns 401 or 503
+
+- **401:** the access key is missing or wrong. Send `Authorization: Bearer <key>`.
+- **503 mentioning MCP_ACCESS_KEY:** no key is configured. Set the `MCP_ACCESS_KEY` secret, or set `MCP_PUBLIC=true` to open the server deliberately.
+- **503 "switched off":** the server is switched off. On the owner's instance, set `MCP_ENABLED` to `true`; on your own copy, remove `MCP_ENABLED=false`. See [owner-guide.md](owner-guide.md).
 
 ## The editor cannot commit
 

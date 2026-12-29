@@ -70,7 +70,7 @@ try {
     const out = execFileSync(process.execPath, [path.join(tmp, "mcp-server", "scripts", "build.mjs")], { encoding: "utf8" });
     const expected = base.skills.length + 2;
     assert.match(out, new RegExp("Bundled " + expected + " skills in " + (base.domains.length + 1) + " domains"));
-    const generated = fs.readFileSync(path.join(tmp, "mcp-server", "src", "generated", "library.ts"), "utf8");
+    const generated = fs.readFileSync(path.join(tmp, "mcp-server", "src", "library-data.json"), "utf8");
     assert.ok(generated.includes('"windows-notes"') && generated.includes('"sample-skill"'));
   });
 

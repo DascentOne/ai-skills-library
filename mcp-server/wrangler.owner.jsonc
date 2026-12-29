@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Configuration for the library owner's own deployment only.
+  // scripts/build.mjs --owner-config routes deploys from the owner's repository here,
+  // so automatic deploys from main never re-enable the owner's workers.dev route.
+  // Turn the route on or off in the dashboard only for a session, or change this file.
+  "name": "ai-skills-library-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "keep_vars": true,
+  "vars": {
+    // The owner's instance stays off unless MCP_ENABLED is set to "true" in the dashboard.
+    "MCP_OWNER_INSTANCE": "true"
+  },
+  "build": {
+    "command": "node scripts/build.mjs",
+    "watch_dir": [
+      "../skills",
+      "../index.json"
+    ]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

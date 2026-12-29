@@ -1,15 +1,22 @@
 # AI Skills Library MCP Server
 
-Live endpoint: [https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp](https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp) · Website: [https://dascentone.github.io/ai-skills-library/](https://dascentone.github.io/ai-skills-library/)
+Website: [https://dascentone.github.io/ai-skills-library/](https://dascentone.github.io/ai-skills-library/) · Run your own copy: `npx -y github:DascentOne/ai-skills-library`, or deploy to your own Cloudflare account with the button below.
 
-A public, read-only remote [Model Context Protocol](https://modelcontextprotocol.io/) server for this skills library. It runs on a single Cloudflare Worker on the **Workers Free** plan. It uses TypeScript, the official MCP SDK, and Cloudflare's recommended stateless handler (`createMcpHandler` from the [Cloudflare Agents SDK](https://developers.cloudflare.com/agents/model-context-protocol/protocol/transport/)). It needs no database, Durable Objects, KV storage, secrets, or paid features.
+A read-only [Model Context Protocol](https://modelcontextprotocol.io/) server for this skills library. It runs on a single Cloudflare Worker on the **Workers Free** plan. It uses TypeScript, the official MCP SDK, and Cloudflare's recommended stateless handler (`createMcpHandler` from the [Cloudflare Agents SDK](https://developers.cloudflare.com/agents/model-context-protocol/protocol/transport/)). It needs no database, Durable Objects, KV storage, or paid features. The same tools are also available as a local stdio server (`stdio.mjs`).
 
-The build discovers every `skills/<domain>/<name>/SKILL.md` from its frontmatter and bundles it into the Worker. `index.json` is not required, and files with Windows CRLF line endings or a byte order mark are handled. Requests never fetch content from GitHub or anywhere else, and search data is prepared at build time to keep each request small.
+Please run your own copy instead of using the library owner's server, which is private: its `workers.dev` route is disabled, it is switched off by default, and it requires an access key. See the [owner guide](../docs/owner-guide.md).
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library/tree/main/mcp-server)
+
+The button copies this `mcp-server/` folder into a new repository in your GitHub account and deploys it to your Cloudflare account. The folder is self-contained because `src/library-data.json` is a committed bundle of all skills. During setup, enter your own value for the `MCP_ACCESS_KEY` secret.
+
+In a full checkout, the build discovers every `skills/<domain>/<name>/SKILL.md` from its frontmatter and writes the bundle `src/library-data.json`. When the folder is deployed on its own, the committed bundle is used. After changing skills in a full checkout, run `npm run bundle` and commit `src/library-data.json`; `npm run bundle:check` verifies it. `index.json` is not required, and files with Windows CRLF line endings or a byte order mark are handled. Requests never fetch content from GitHub or anywhere else, and search data is prepared at build time to keep each request small.
 
 | Path | Purpose |
 | --- | --- |
 | `/` | Landing page explaining the server and how to connect |
-| `/mcp` | MCP endpoint using Streamable HTTP |
+| `/mcp` | MCP endpoint using Streamable HTTP. Requires the access key unless `MCP_PUBLIC=true` |
+| `/mcp/<key>` or `/mcp?key=<key>` | Same endpoint, for clients that cannot set headers |
 | `/health` | Health check in JSON |
 
 ## Tools
@@ -22,6 +29,25 @@ The build discovers every `skills/<domain>/<name>/SKILL.md` from its frontmatter
 | `get_skill` | `name` | The full `SKILL.md` file |
 
 `domain` accepts either the short name, such as `social`, or the folder name, such as `07-social`. Unknown skill or domain names return an error that suggests what to try.
+
+## Access key and on/off switch
+
+| Setting | Where | Effect |
+| --- | --- | --- |
+| `MCP_ACCESS_KEY` | Secret | Key required by `/mcp`. Send `Authorization: Bearer <key>` (preferred), or use `/mcp/<key>` or `/mcp?key=<key>`. |
+| `MCP_PUBLIC` | Variable | `true` opens `/mcp` without a key. Without it and without a key, `/mcp` refuses everyone. |
+| `MCP_ENABLED` | Variable | `false` switches `/mcp` off (HTTP 503). On the owner's instance, `/mcp` is off unless this is `true`. |
+| `MCP_OWNER_INSTANCE` | Variable, set by `wrangler.owner.jsonc` | Marks the owner's deployment, which is off by default. |
+
+Set a secret with `npx wrangler secret put MCP_ACCESS_KEY`, in the dashboard under **Settings > Variables and Secrets**, or during Deploy to Cloudflare setup. For local development, put values in `mcp-server/.dev.vars` (ignored by git). Never commit a key.
+
+## Local stdio server
+
+```sh
+npx -y github:DascentOne/ai-skills-library
+```
+
+Requires Node.js 22 or later. The root `package.json` declares only the MCP SDK and zod, so local users do not download Wrangler. Client snippets: [docs/connecting-mcp.md](../docs/connecting-mcp.md).
 
 ## Deploy from GitHub with Cloudflare Workers Builds
 
@@ -57,7 +83,7 @@ You can upload the domain folders to GitHub at different times, but deploy the s
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 | Build watch paths | Leave the default `*`, so changes to skills outside `mcp-server/` also redeploy |
-| Environment variables and secrets | None required |
+| Environment variables and secrets | Set `MCP_ACCESS_KEY` as a secret. Keep the build command `npm run build`. |
 | API token | The default token created by Cloudflare |
 
 Cloudflare detects `package-lock.json` and installs dependencies automatically. The server uses Node.js 22, specified in [`.node-version`](.node-version). If you later change the build settings, they are under the Worker's **Settings > Build**.
@@ -101,7 +127,7 @@ To run the integration tests against a server that is already running, set `MCP_
 
 ## Connect MCP clients
 
-Replace `https://ai-skills-library-mcp.<your-subdomain>.workers.dev/mcp` below with your actual URL. No authentication is needed.
+These examples are for a server you deployed yourself. Replace `https://ai-skills-library-mcp.<your-subdomain>.workers.dev/mcp` with your actual URL, and add your key as the header `Authorization: Bearer <your-key>` if your client supports custom headers. For local stdio setup, see [docs/connecting-mcp.md](../docs/connecting-mcp.md).
 
 ### Claude Code
 
@@ -180,12 +206,16 @@ mcp-server/
   README.md
   package.json
   package-lock.json
-  wrangler.jsonc       Cloudflare Worker configuration
+  wrangler.jsonc       Shared Cloudflare Worker configuration
+  wrangler.owner.jsonc Configuration for the owner's deployment (route disabled, off by default)
+  .env.example         Prompts for MCP_ACCESS_KEY during Deploy to Cloudflare setup
+  stdio.mjs            Local MCP server over stdio
   tsconfig.json
   scripts/build.mjs    Discovers and bundles SKILL.md files
-  src/index.ts         Worker routes, landing page, and MCP tools
+  src/index.ts         Worker routes, access key, on/off switch, and landing page
+  src/tools.mjs        MCP tools shared by the Worker and the stdio server
+  src/library-data.json  Committed bundle of all skills
   src/types.ts
-  src/generated/       Generated during build (not committed)
   test/integration.mjs End-to-end test with the official MCP client
 ```
 

@@ -10,6 +10,7 @@ Guides for people and for AI agents. The [website](https://dascentone.github.io/
 - [Adding skills manually](adding-skills-manually.md)
 - [Connecting the MCP server](connecting-mcp.md)
 - [Deployment](deployment.md)
+- [Owner guide: on/off switch and access key](owner-guide.md)
 - [Troubleshooting](troubleshooting.md)
 
 ## For AI agents

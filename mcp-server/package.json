@@ -21,9 +21,12 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json",
-    "dev": "node scripts/build.mjs && wrangler dev --local",
-    "deploy": "node scripts/build.mjs && wrangler deploy",
-    "test": "node scripts/build.mjs && node test/discovery.mjs && node test/integration.mjs",
-    "typecheck": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json"
+    "bundle": "node scripts/build.mjs --write",
+    "bundle:check": "node scripts/build.mjs --check",
+    "dev": "node scripts/build.mjs && wrangler dev --local -c wrangler.jsonc",
+    "deploy": "node scripts/build.mjs --owner-config && wrangler deploy",
+    "test": "node scripts/build.mjs --check && node test/discovery.mjs && node test/integration.mjs && node test/access.mjs && node test/stdio.mjs",
+    "typecheck": "node scripts/build.mjs && tsc --noEmit -p tsconfig.json",
+    "stdio": "node stdio.mjs"
   }
 }

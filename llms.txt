@@ -3,7 +3,7 @@
 > A library of reusable skills for AI agents, in English, grouped by domain. Each skill is a SKILL.md file that explains when to use it, the inputs, a step-by-step workflow, best practices, pitfalls, a quality checklist, and the expected output. The SKILL.md files are the source of truth.
 
 Website: https://dascentone.github.io/ai-skills-library/
-MCP server (Streamable HTTP, public, read-only): https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp
+MCP server: run your own copy. Local stdio: `npx -y github:DascentOne/ai-skills-library`. Own Cloudflare Worker: Deploy to Cloudflare button in the README. The owner's server is private (off by default, key required).
 Source: https://github.com/DascentOne/ai-skills-library
 
 ## Catalogs

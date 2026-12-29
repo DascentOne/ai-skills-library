@@ -7,7 +7,7 @@ The library focuses on professional coding, programming, web design, UI/UX, and 
 ## Website and MCP server
 
 - **Website and editor:** [https://dascentone.github.io/ai-skills-library/](https://dascentone.github.io/ai-skills-library/) to browse, search, read, and edit skills.
-- **MCP server:** [https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp](https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp), a public, read-only Streamable HTTP endpoint.
+- **MCP server:** run your own copy. Locally with `npx -y github:DascentOne/ai-skills-library`, or on your own Cloudflare account with the Deploy to Cloudflare button below. See [docs/connecting-mcp.md](docs/connecting-mcp.md). The library owner's own server is private, switched off by default, and key-protected.
 - **Documentation:** [docs/](docs/README.md) for people, and [AGENTS.md](AGENTS.md), [llms.txt](llms.txt), and the [guide for AI agents](docs/ai-agents.md) for AI.
 
 ## Domains
@@ -109,7 +109,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [template](templates/SKILL.md).
 
 ## Remote MCP server
 
-[mcp-server/](mcp-server/README.md) contains a public, read-only remote MCP server that serves this library from Cloudflare Workers. See its README for deployment from GitHub and client connection instructions.
+[mcp-server/](mcp-server/README.md) contains a read-only MCP server that serves this library. Run your own copy rather than using someone else's server:
+
+- **Locally:** `npx -y github:DascentOne/ai-skills-library` (Node.js 22 or later). Client snippets are in [docs/connecting-mcp.md](docs/connecting-mcp.md).
+- **Your own Cloudflare account:**
+
+  [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/DascentOne/ai-skills-library/tree/main/mcp-server)
+
+A deployed server requires an access key unless `MCP_PUBLIC=true` is set explicitly.
 
 ## License
 

@@ -1,0 +1,18 @@
+{
+  "name": "ai-skills-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Skills Library: local MCP server (stdio) and skills for AI agents.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ai-skills-library": "mcp-server/stdio.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  }
+}

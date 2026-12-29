@@ -14,7 +14,8 @@ Because all links are relative, the site works under the `/ai-skills-library/` p
 
 The MCP server in [mcp-server/](../mcp-server/README.md) is deployed by Cloudflare Workers Builds whenever `main` changes.
 
-- Live endpoint: [https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp](https://ai-skills-library-mcp.dexdesign2002.workers.dev/mcp)
+- The owner's deployment is private: its `workers.dev` route is disabled by `mcp-server/wrangler.owner.jsonc`, and `/mcp` is off by default and key-protected. See [owner-guide.md](owner-guide.md).
+- Other people deploy their own copy; see [connecting-mcp.md](connecting-mcp.md).
 - Root directory: `mcp-server`
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`

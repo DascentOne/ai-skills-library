@@ -5,3 +5,4 @@ mcp-server/src/generated/
 **/.dev.vars*
 **/.env*
 .DS_Store
+!**/.env.example
